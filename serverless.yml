@@ -1,0 +1,57 @@
+service: mrkapu-venues-service
+
+frameworkVersion: '4'
+
+provider:
+  name: aws
+  runtime: nodejs20.x
+  architecture: arm64
+  stage: ${opt:stage, 'dev'}
+  region: ${opt:region, 'ap-southeast-1'}
+  memorySize: 1024
+  timeout: 29
+  logRetentionInDays: 7
+  environment:
+    JWT_SECRET: ${env:JWT_SECRET}
+    MONGODB_URI: ${env:MONGODB_URI}
+    EVENT_BUS_NAME: ${env:EVENT_BUS_NAME, 'default'}
+    AWS_S3_BUCKET: ${env:AWS_S3_BUCKET, ''}
+    AWS_S3_PUBLIC_URL: ${env:AWS_S3_PUBLIC_URL, ''}
+    TWILIO_ACCOUNT_SID: ${env:TWILIO_ACCOUNT_SID, ''}
+    TWILIO_AUTH_TOKEN: ${env:TWILIO_AUTH_TOKEN, ''}
+    TWILIO_PHONE_NUMBER: ${env:TWILIO_PHONE_NUMBER, ''}
+    AD_PRICE_PER_USER_LKR: ${env:AD_PRICE_PER_USER_LKR, '4'}
+    BOT_ADMIN_KEY: ${env:BOT_ADMIN_KEY, ''}
+    BOT_ENGINE_ENABLED: ${env:BOT_ENGINE_ENABLED, 'false'}
+    BOT_ENGINE_INTERVAL_MS: ${env:BOT_ENGINE_INTERVAL_MS, '45000'}
+    BOT_ACTIONS_PER_TICK: ${env:BOT_ACTIONS_PER_TICK, '12'}
+    BOT_SEED_DEFAULT_COUNT: ${env:BOT_SEED_DEFAULT_COUNT, '1000'}
+    BOT_MIN_ACTIVE_COUNT: ${env:BOT_MIN_ACTIVE_COUNT, '1000'}
+    BOT_MIN_COMMENT_ACTIONS_PER_TICK: ${env:BOT_MIN_COMMENT_ACTIONS_PER_TICK, '2'}
+    BOT_ENFORCE_DAILY_TARGET: ${env:BOT_ENFORCE_DAILY_TARGET, 'false'}
+    BOT_ENFORCE_ACTIVE_WINDOW: ${env:BOT_ENFORCE_ACTIVE_WINDOW, 'false'}
+    WALL_POST_POINTS: ${env:WALL_POST_POINTS, '5'}
+    AWS_SES_REGION: ${env:AWS_SES_REGION, ''}
+    AWS_SES_FROM_EMAIL: ${env:AWS_SES_FROM_EMAIL, ''}
+    AWS_SES_CONFIGURATION_SET: ${env:AWS_SES_CONFIGURATION_SET, ''}
+    EMAIL_FROM: ${env:EMAIL_FROM, ''}
+    SMTP_HOST: ${env:SMTP_HOST, ''}
+    SMTP_PORT: ${env:SMTP_PORT, '587'}
+    SMTP_USER: ${env:SMTP_USER, ''}
+    SMTP_PASS: ${env:SMTP_PASS, ''}
+
+functions:
+  api:
+    handler: dist/lambda.handler
+    versionFunction: false
+    events:
+      - httpApi:
+          method: ANY
+          path: /
+      - httpApi:
+          method: ANY
+          path: /{proxy+}
+
+plugins:
+  - serverless-jetpack
+  - serverless-offline
